@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>GIG HUB KEY QUEST</title>
+<style>
+:root{--v:#8b2cff;--n:#d36bff;--t:#f4eaff;--m:#ad97cc}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{font-family:system-ui,"Noto Sans Thai",sans-serif;color:var(--t);background:radial-gradient(120% 70% at 80% 0,#3a0d6e,transparent 60%),radial-gradient(90% 60% at 0 90%,#25075a,transparent 70%),#07030f;background-attachment:fixed;min-height:100vh}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;max-width:520px;margin:auto;padding:24px 16px 40px}
+header{text-align:center;margin-bottom:20px;animation:in .7s}
+.logo{display:inline-block;font-weight:900;letter-spacing:4px;border:2px solid var(--n);padding:4px 16px;transform:skew(-10deg);box-shadow:0 0 18px var(--v),inset 0 0 12px var(--v)}
+h1{font-size:clamp(40px,13vw,64px);font-style:italic;font-weight:900;line-height:1.1;margin:12px 0 4px;text-shadow:3px 3px 0 #5a12b8,0 0 26px var(--n)}
+p{color:var(--m);line-height:1.5}
+.bar{display:flex;gap:6px;margin:14px 0 4px}.bar i{flex:1;height:12px;background:#ffffff14;transform:skew(-20deg);transition:.5s}.bar i.on{background:linear-gradient(90deg,var(--v),var(--n));box-shadow:0 0 14px var(--n)}
+.q{display:grid;grid-template-columns:62px 1fr;gap:4px 14px;padding:16px;margin:14px 0;background:#ffffff0c;backdrop-filter:blur(8px);border-left:4px solid var(--v);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);animation:in .6s both}
+.q svg{width:62px;height:62px;grid-row:span 2;filter:drop-shadow(0 0 8px var(--v))}
+.q small{color:var(--m)}.q.done{border-color:#4dffa6;animation:pop .6s}.q.done small{color:#4dffa6}
+.q button{grid-column:1/-1;margin-top:10px}
+button,a.b{display:block;width:100%;min-height:52px;border:0;border-radius:10px;font:800 17px system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#a64dff,#6212d6);box-shadow:0 4px 0 #35086f,0 0 16px #8b2cff77;cursor:pointer;text-align:center;text-decoration:none;line-height:52px}
+button:active,a.b:active{transform:translateY(3px)}button:disabled{filter:grayscale(.8);opacity:.5}
+.alt{background:#ffffff18;box-shadow:none}
+.wa{background:linear-gradient(180deg,#25d366,#128c4a);box-shadow:0 4px 0 #075c2e}
+.box{padding:18px;margin-top:18px;border:1px solid #d36bff66;border-radius:14px;background:#14082acc;text-align:center}
+.box>*{margin-top:10px}
+#key{font:900 24px monospace;color:var(--n);user-select:text;-webkit-user-select:text;word-break:break-all}
+.ov{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:20px;background:#07030fee;overflow:auto}.ov.on{display:grid;animation:in .3s}
+.ov .box{width:100%;max-width:400px}
+#game{position:fixed;inset:0;z-index:4;display:none;touch-action:none;background:#0b0418}#game.on{display:block;animation:in .3s}
+canvas#c{width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.hud button{width:auto;padding:0 14px;min-height:44px;line-height:44px;pointer-events:auto}
+#info{flex:1;text-align:center;font-weight:800;font-size:13px;text-shadow:0 2px 3px #000}
+#joy,#jump{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:50%;touch-action:none}
+#joy{left:14px;width:92px;height:92px;background:#ffffff18;border:3px solid #ffffff55}
+#joy:before{content:"◀      ▶";white-space:pre;position:absolute;inset:0;display:grid;place-items:center}
+#knob{position:absolute;left:23px;top:23px;width:40px;height:40px;border-radius:50%;background:radial-gradient(#e2a0ff,#6212d6)}
+#jump{right:14px;width:80px;height:80px;min-height:80px;line-height:74px;font-size:14px;border:3px solid #fff8}
+#msg{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:min(320px,90%);display:none;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;background:#2b0f55;border:1px solid var(--n);padding:12px 18px;border-radius:10px;display:none;width:max-content;max-width:90%}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}@keyframes pop{50%{transform:scale(1.05);box-shadow:0 0 30px #4dffa6}}
+</style></head><body>
+<div id="toast" role="alert"></div>
+<canvas id="snow"></canvas>
+<main>
+<header><div class="logo">GIG HUB</div><h1>KEY QUEST</h1><p>ทำภารกิจให้ครบเพื่อปลดล็อกคีย์ของคุณ</p>
+<div class="bar"><i></i><i></i><i></i></div><b id="prog">0/3</b></header>
+
+<section class="q"><svg viewBox="0 0 60 60"><circle cx="34" cy="11" r="8" fill="#ffc79a"/><path d="M25 9q9-12 19 0z" fill="#d36bff"/><path d="M32 20l-6 18M31 24l-15 5M31 24l14 7M26 38L12 48M26 38l15 7-3 12" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+<b>1. MARIO RUN</b><small>ยังไม่ผ่าน</small><button data-go="run">เริ่มภารกิจ</button></section>
+<section class="q"><svg viewBox="0 0 60 60"><ellipse cx="38" cy="48" rx="19" ry="8" fill="#000" stroke="#d36bff" stroke-width="3"/><path d="M8 40Q18 0 36 22" stroke="#fff" stroke-dasharray="3 5" stroke-width="3" fill="none"/><circle cx="37" cy="28" r="10" fill="#ff9d2e"/></svg>
+<b>2. BOMB TARGET</b><small>ยังไม่ผ่าน</small><button data-go="throw">เริ่มภารกิจ</button></section>
+<section class="q"><svg viewBox="0 0 60 60"><path d="M30 5a24 24 0 00-21 36L5 55l15-4A24 24 0 1030 5z" fill="#25d366"/><path d="M21 19q4-3 7 6l-3 3q4 8 11 11l3-4 8 4q-1 8-9 7-17-3-20-20 0-5 3-7" fill="#fff"/></svg>
+<b>3. WHATSAPP JOIN</b><small>ยังไม่ผ่าน</small><button data-go="wa">เริ่มภารกิจ</button></section>
+
+<div class="box"><h2 id="lock">🔒 คีย์ยังล็อกอยู่</h2><p>ระบบ DEMO: คีย์สุ่มในเบราว์เซอร์ ไม่ใช่คีย์ที่ปลอดภัยหรือใช้ตรวจสอบจริง</p>
+<div id="key"></div><p id="exp"></p><button id="gen" disabled>GENERATE KEY</button><button id="copy" disabled>COPY KEY</button></div>
+<div class="box"><button class="alt" id="snd"></button><button class="alt" id="reset">รีเซ็ตความคืบหน้า</button></div>
+</main>
+
+<div class="ov" id="wa"><div class="box"><h2>💬 WHATSAPP JOIN</h2><p>กดปุ่ม แล้วกดเข้าร่วมกลุ่มใน WhatsApp เมื่อกลับมาที่เว็บ ภารกิจจะปลดล็อกเอง (เว็บตรวจสอบการเป็นสมาชิกไม่ได้)</p>
+<a class="b wa" id="join">JOIN WHATSAPP</a>
+<a class="b alt" id="uni" target="_blank" rel="noopener" href="https://chat.whatsapp.com/LG1KOGzzof1H9QmZvRN378?s=cl&p=a&iam=2">เปิดไม่ได้? ลิงก์สำรอง (อาจเปิดแอปอื่น)</a>
+<button id="ok" disabled>ฉันเข้าร่วมแล้ว (ยืนยันเอง)</button><button class="alt" data-home>กลับหน้าแรก</button></div></div>
+
+<div class="ov" id="ask"><div class="box"><h2>ลบความคืบหน้าและคีย์?</h2><button id="yes">ลบทั้งหมด</button><button class="alt" id="no">ยกเลิก</button></div></div>
+
+<div id="game"><canvas id="c"></canvas>
+<div class="hud"><button data-home>กลับ</button><div id="info"></div><button id="again">เริ่มใหม่</button></div>
+<div id="joy"><div id="knob"></div></div><button id="jump">กระโดด</button>
+<div id="msg" class="box"><h2 id="mt"></h2><button id="mb"></button></div></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2800)}
+onerror=m=>{toast('เกิดข้อผิดพลาด: '+m)};
+
+/* ---------- ข้อมูลที่บันทึก ---------- */
+const SK='gighub_kq';let S={done:[0,0,0],key:'',exp:0,sound:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){toast('อ่านข้อมูลที่บันทึกไว้ไม่ได้')}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){toast('บันทึกไม่ได้ ข้อมูลจะหายเมื่อรีเฟรช')}}
+
+/* ---------- เสียง ---------- */
+let AC;function tone(f,to,d=.15,type='square'){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+
+/* ---------- หน้าแรกและคีย์ ----------
+   ใช้งานจริง: ให้ Server ตรวจภารกิจ สร้างคีย์ ตรวจวันหมดอายุ และกันใช้ซ้ำ
+   แล้วตั้ง API_URL (POST ตอบกลับ {key,exp}) ห้ามฝัง Secret ไว้ในไฟล์นี้ */
+const API_URL='';
+async function createKey(){
+ if(API_URL){const r=await fetch(API_URL,{method:'POST'});if(!r.ok)throw Error('server');return r.json()}
+ const a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=4200000000);
+ return{key:'timeless-'+String(a[0]%1e8).padStart(8,'0'),exp:Date.now()+864e5}}
+const all=()=>S.done.every(Boolean);
+function render(){
+ const n=S.done.filter(Boolean).length;$('#prog').textContent=n+'/3';
+ $$('.bar i').forEach((e,i)=>e.classList.toggle('on',i<n));
+ $$('.q').forEach((e,i)=>{e.classList.toggle('done',!!S.done[i]);e.querySelector('small').textContent=S.done[i]?'ผ่านแล้ว ✓':'ยังไม่ผ่าน';e.querySelector('button').textContent=S.done[i]?'เล่นอีกครั้ง':'เริ่มภารกิจ'});
+ $('#snd').textContent='เสียง: '+(S.sound?'เปิด':'ปิด');keyUI()}
+function keyUI(){
+ const left=S.exp-Date.now(),live=S.key&&left>0;
+ $('#lock').textContent=all()?'🔓 ปลดล็อกแล้ว':'🔒 คีย์ยังล็อกอยู่';
+ $('#key').textContent=S.key;
+ $('#exp').textContent=!S.key?'คีย์มีอายุ 24 ชั่วโมง':live?`ใช้งานได้ (DEMO) เหลือ ${Math.floor(left/36e5)} ชม. ${Math.floor(left/6e4)%60} นาที หมดอายุ ${new Date(S.exp).toLocaleString('th-TH')}`:'คีย์หมดอายุแล้ว สร้างใหม่ได้';
+ $('#gen').disabled=!all()||live;$('#copy').disabled=!live}
+setInterval(keyUI,15000);
+function pass(i){if(S.done[i])return;const before=all();S.done[i]=1;save();render();if(!before&&all()){tone(300,1200,.6,'triangle');toast('ครบ 3 ภารกิจ ปลดล็อกคีย์แล้ว')}}
+$('#gen').onclick=async()=>{if(!all()||(S.key&&S.exp>Date.now()))return;const b=$('#gen');b.disabled=true;b.textContent='กำลังสร้าง…';try{const k=await createKey();S.key=k.key;S.exp=k.exp;save();tone(500,1500,.4,'sine')}catch(e){toast('สร้างคีย์ไม่สำเร็จ ลองใหม่')}b.textContent='GENERATE KEY';keyUI()};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.key)}catch(e){const t=document.createElement('textarea');t.value=S.key;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)return toast('คัดลอกไม่ได้ กดค้างที่คีย์เพื่อคัดลอก')}toast('คัดลอกคีย์แล้ว')};
+$('#snd').onclick=()=>{S.sound=S.sound?0:1;save();render();tone(600,900)};
+$('#reset').onclick=()=>$('#ask').classList.add('on');$('#no').onclick=()=>$('#ask').classList.remove('on');
+$('#yes').onclick=()=>{S={done:[0,0,0],key:'',exp:0,sound:S.sound};save();render();$('#ask').classList.remove('on');toast('รีเซ็ตแล้ว')};
+
+/* ---------- WhatsApp ---------- */
+const join=$('#join');
+join.href=/Android/i.test(navigator.userAgent)?'intent://chat.whatsapp.com/LG1KOGzzof1H9QmZvRN378#Intent;scheme=https;package=com.whatsapp;end':$('#uni').href;
+let went=0,away=0;
+join.onclick=$('#uni').onclick=()=>{went=1;away=0;$('#ok').disabled=false};
+document.addEventListener('visibilitychange',()=>{if(!went)return;if(document.hidden)away=Date.now();else if(away&&Date.now()-away>3000){went=0;pass(2);home();toast('กลับมาแล้ว ปลดล็อกภารกิจ 3')}});
+$('#ok').onclick=()=>{pass(2);home();toast('บันทึกการยืนยันแล้ว')};
+
+/* ---------- หน้าจอเกม ---------- */
+const cv=$('#c'),x=cv.getContext('2d');let mode='',W=760,H=400,G=310,R,T,axis=0;
+function size(){const d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight,s=Math.min(w/760,h/400);cv.width=w*d;cv.height=h*d;x.setTransform(d*s,0,0,d*s,0,0);W=w/s;H=h/s;G=H-(mode=='run'?130:90);cv.s=s}
+addEventListener('resize',()=>{if(mode)size()});
+function open(m){mode=m;$('#game').classList.add('on');document.body.style.overflow='hidden';$('#joy').style.display=$('#jump').style.display=m=='run'?'block':'none';
+ try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
+ size();start();if(innerHeight>innerWidth)toast('หมุนมือถือเป็นแนวนอนเพื่อภาพที่ใหญ่ขึ้น')}
+function home(){mode='';joyEnd();$$('.ov,#game').forEach(e=>e.classList.remove('on'));document.body.style.overflow='';try{screen.orientation.unlock();if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function start(){$('#msg').style.display='none';mode=='run'?runInit():throwInit()}
+function end(title,btn,fn){$('#mt').textContent=title;$('#mb').textContent=btn;$('#mb').onclick=fn;$('#msg').style.display='block'}
+$$('[data-go]').forEach(b=>b.onclick=()=>b.dataset.go=='wa'?$('#wa').classList.add('on'):open(b.dataset.go));
+$$('[data-home]').forEach(b=>b.onclick=home);$('#again').onclick=start;
+
+/* ---------- ตัวช่วยวาด ---------- */
+function box(c,a,b,w,h){x.fillStyle=c;x.fillRect(a,b,w,h)}
+function dot(c,a,b,r,ry=r){x.fillStyle=c;x.beginPath();x.ellipse(a,b,r,ry,0,0,7);x.fill()}
+function line(c,w,...p){x.strokeStyle=c;x.lineWidth=w;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()}
+function scene(cam){
+ const g=x.createLinearGradient(0,0,0,G);g.addColorStop(0,'#12052b');g.addColorStop(1,'#7a2ea8');box(g,0,0,W,H);dot('#ffe3ff',W*.8,H*.2,28);
+ const loop=(sp,gap,f)=>{const o=cam*sp;for(let i=Math.floor(o/gap)-1;i*gap-o<W+gap;i++)f(i*gap-o,Math.abs(i*37%11))};
+ loop(.15,220,(a,k)=>{x.fillStyle='#35145f';x.beginPath();x.moveTo(a-60,G);x.lineTo(a+110,G-150-k*6);x.lineTo(a+280,G);x.fill()});
+ loop(.35,100,(a,k)=>{const h=60+k*9;box('#1f0b40',a,G-h,70,h);for(let y=G-h+10;y<G-14;y+=18){box(k%2?'#ffc861':'#6de4ff',a+12,y,8,8);box('#4b2a7a',a+44,y,8,8)}});
+ loop(.6,190,(a,k)=>{box('#3b1d2e',a,G-40,9,40);dot('#17604f',a+4,G-48-k,25);dot('#21856a',a-3,G-56-k,15)});
+ box('#2a1748',0,G,W,H-G);box('#d36bff',0,G,W,4);box('#402569',0,G+12,W,40);
+ loop(1,80,a=>{box('#e8d8ff',a,G+30,38,4);dot('#1a0d30',a+55,G+66,5,3)})}
+function man(px,py,ph,st){
+ dot('#0007',px,G+3,22-Math.min(12,(G-py)/10),5);x.save();x.translate(px,py);
+ if(st=='hit')x.rotate(-.9);if(st=='land')x.scale(1.12,.86);
+ const run=st=='run',air=st=='jump',s=Math.sin(ph),bob=run?Math.abs(Math.cos(ph))*3:st=='idle'?Math.sin(T*3):0;
+ const limb=(a,b,l,c,w,y,shoe)=>{const kx=Math.sin(a)*l,ky=y+Math.cos(a)*l,ex=kx+Math.sin(b)*l,ey=ky+Math.cos(b)*l;line(c,w,0,y,kx,ky,ex,ey);if(shoe)line('#fff',8,ex,ey,ex+8,ey);else dot('#ffc79a',ex,ey,4)};
+ const leg=d=>air?[d*.7+.3,d*.3-.7]:run?[s*d*.8,s*d*.8-.3-Math.max(0,-Math.cos(ph)*d)]:[d*.15,d*.05];
+ const arm=d=>air?[d*1.8+.6,d*1.8+1.4]:run?[-s*d*.9,-s*d*.9+1]:[d*.2,d*.25];
+ const hip=-32-bob;
+ limb(...arm(-1),13,'#5a1fb0',8,hip-22);limb(...leg(-1),15,'#1c2a5e',10,hip,1);limb(...leg(1),15,'#2d43a0',10,hip,1);
+ line('#8b2cff',20,0,hip-3,3,hip-22);line('#ffd447',4,-7,hip-2,8,hip-2);
+ dot('#ffc79a',5,hip-42,12);dot('#3a1c12',2,hip-50,13,7);dot('#3a1c12',-6,hip-44,6,9);dot('#222',11,hip-43,2);line('#a4503c',2,8,hip-36,13,hip-37);
+ limb(...arm(1),13,'#a64dff',8,hip-22);x.restore()}
+
+/* ---------- ภารกิจ 1 ---------- */
+function runInit(){R={d:0,y:G,vy:0,sp:10,ph:0,land:0,buf:0,go:0,over:0,n:0,obs:[]};let at=650;for(let i=0;i<20;i++){const t=i%3;R.obs.push({x:at,t,w:[46,56,30][t],h:[46,40,60][t]});at+=390+(i*53%150)}R.fin=at+250;T=0}
+function jump(){if(mode!='run'||R.over)return;R.go=1;R.buf=.16}
+function runStep(dt){
+ if(R.over||!R.go)return;
+ const v=R.sp*28*(axis>.25?1+axis*.3:axis<-.25?1+axis*.55:1),ground=R.y>=G-1&&R.vy>=0;
+ R.d+=v*dt;R.ph+=v*dt/28;R.buf-=dt;R.land-=dt;
+ if(ground&&R.buf>0){R.vy=-640;R.buf=0;tone(280,700)}
+ R.vy+=1700*dt;R.y+=R.vy*dt;
+ if(R.y>=G){if(R.vy>250){R.land=.12;tone(140,70,.08,'sine')}R.y=G;R.vy=0}
+ for(const o of R.obs){const a=o.x-R.d+130;
+  if(a<142&&a+o.w>120&&R.y>G-o.h+4){R.over=1;tone(200,50,.4,'sawtooth');end('ชนสิ่งกีดขวาง!','เริ่มใหม่',start);return}
+  if(!o.p&&a+o.w<120){o.p=1;R.n++;R.sp*=1.02;tone(800,1100,.08)}}
+ if(R.d+130>=R.fin){R.over=2;pass(0);tone(500,1300,.5);end('ถึงเส้นชัย! ผ่านภารกิจ','กลับหน้าภารกิจ',home)}}
+function obstacle(o,a){const y=G-o.h;dot('#0006',a+o.w/2+6,G+3,o.w*.65,6);
+ box(['#b9732f','#a8465f','#ffd447'][o.t],a,y,o.w,o.h);
+ if(o.t==0){line('#6e3c13',5,a+4,y+4,a+o.w-4,G-4);line('#6e3c13',5,a+o.w-4,y+4,a+4,G-4)}
+ if(o.t==1)for(let r=0;r<4;r++){box('#f3c6c6',a,y+r*10,o.w,2);for(let k=r%2?14:28;k<o.w;k+=28)box('#f3c6c6',a+k,y+r*10,2,10)}
+ if(o.t==2)for(let r=0;r<3;r++)line('#261433',7,a+4,y+20+r*16,a+o.w-4,y+6+r*16);
+ x.strokeStyle='#1b0a22';x.lineWidth=3;x.strokeRect(a,y,o.w,o.h);box('#fff5',a+2,y+2,o.w-4,4)}
+function runDraw(){
+ scene(R.d);for(const o of R.obs){const a=o.x-R.d+130;if(a<W&&a>-80)obstacle(o,a)}
+ const f=R.fin-R.d+130;if(f<W+50){box('#fff',f,G-150,6,150);for(let i=0;i<24;i++)box((i%6+(i/6|0))%2?'#111':'#fff',f+6+i%6*11,G-150+(i/6|0)*11,11,11)}
+ man(130,R.y,R.ph,R.over==1?'hit':R.y<G?'jump':R.land>0?'land':R.go&&!R.over?'run':'idle');
+ $('#info').textContent=R.go?`ความเร็ว ${R.sp.toFixed(1)} | ${Math.floor(R.d/28)} ม. | ${Math.min(100,(R.d+130)/R.fin*100|0)}% | ผ่าน ${R.n}/20`:'ดันจอยหรือกดกระโดดเพื่อเริ่มวิ่ง'}
+
+/* จอยสติ๊กและปุ่มกระโดด */
+const joy=$('#joy'),knob=$('#knob');let jid=null;
+function joyMove(e){const r=joy.getBoundingClientRect(),d=Math.max(-30,Math.min(30,e.clientX-r.left-46));axis=d/30;knob.style.transform=`translateX(${d}px)`;if(Math.abs(axis)>.25)R.go=1}
+function joyEnd(){jid=null;axis=0;knob.style.transform=''}
+joy.onpointerdown=e=>{e.preventDefault();jid=e.pointerId;joy.setPointerCapture(jid);joyMove(e)};
+joy.onpointermove=e=>{if(e.pointerId==jid)joyMove(e)};
+joy.onpointerup=joy.onpointercancel=e=>{if(e.pointerId==jid)joyEnd()};
+$('#jump').onpointerdown=e=>{e.preventDefault();jump()};
+addEventListener('keydown',e=>{if(e.code=='Space'&&mode=='run'){e.preventDefault();jump()}});
+
+/* ---------- ภารกิจ 2 ---------- */
+let HX=430;const HR=40,BR=14,GR=900;let drag=null;
+function throwInit(){HX=430;R={hit:0,ang:45,pow:500,b:null,over:0};drag=null;T=0}
+const origin=()=>({x:125,y:G-60});
+function miss(){R.b=null;toast('พลาด ลองโยนใหม่')}
+cv.onpointerdown=e=>{if(mode!='throw'||R.b||R.over||drag)return;cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:R.ang,p:R.pow}};
+cv.onpointermove=e=>{if(!drag||e.pointerId!=drag.id)return;R.ang=Math.max(10,Math.min(80,drag.a+(drag.y-e.clientY)/cv.s*.3));R.pow=Math.max(300,Math.min(850,drag.p+(e.clientX-drag.x)/cv.s*1.5))};
+cv.onpointerup=e=>{if(!drag||e.pointerId!=drag.id)return;drag=null;const a=R.ang*Math.PI/180;R.b={...origin(),vx:Math.cos(a)*R.pow,vy:-Math.sin(a)*R.pow,t:0};tone(350,800,.2,'triangle')};
+cv.onpointercancel=()=>drag=null;
+function throwStep(dt){
+ const b=R.b;if(!b)return;b.t+=dt;b.vy+=GR*dt;
+ /* แรงช่วยเฉพาะตอนลูกอยู่ชิดปากหลุมและกำลังตก */
+ const dx=HX-b.x;if(Math.abs(dx)<HR+12&&b.y>G-48&&b.y<G+10&&b.vy>0){b.vx+=dx*14*dt;b.vx*=1-2*dt}
+ b.x+=b.vx*dt;b.y+=b.vy*dt;
+ const over=Math.abs(b.x-HX)<HR;
+ if(over&&b.y>G){b.x=Math.max(HX-HR+BR,Math.min(HX+HR-BR,b.x));b.vx*=.9;
+  if(b.y>G+40){R.b=null;R.hit++;tone(600,120,.3,'sine');toast('ลงหลุม! '+R.hit+'/3');if(R.hit<3)HX=430+R.hit*110;if(R.hit>=3){R.over=1;pass(1);end('ลงครบ 3 ครั้ง ผ่านภารกิจ','กลับหน้าภารกิจ',home)}}return}
+ if(!over&&b.y>G-BR){b.y=G-BR;b.vy=b.vy>90?-b.vy*.45:0;if(b.vy){b.vx*=.7}else b.vx*=1-2.5*dt;if(!b.vy&&Math.abs(b.vx)<25)return miss()}
+ if(b.x>W+30||b.x<-30||b.t>7)miss()}
+function ball(a,b){dot('#ff9d2e',a,b,BR);dot('#ffd9a0',a-4,b-5,4);dot('#3a1605',a-2,b,2);dot('#3a1605',a+7,b,2);line('#3a1605',2,a-1,b+6,a+3,b+8,a+7,b+6)}
+function throwDraw(){
+ scene(0);dot('#d36bff',HX,G+2,HR+6,13);dot('#000',HX,G+3,HR,9);
+ const g=x.createLinearGradient(0,G,0,G+70);g.addColorStop(0,'#000');g.addColorStop(1,'#2a0b4d');box(g,HX-HR,G+3,HR*2,65);dot('#160428',HX,G+68,HR,9);
+ line('#fff',3,HX+HR+8,G,HX+HR+8,G-70);box('#d36bff',HX+HR+9,G-70,32,20);
+ man(100,G,0,'idle');const o=origin();
+ if(R.b)ball(R.b.x,R.b.y);else if(!R.over){ball(o.x,o.y);const a=R.ang*Math.PI/180,vx=Math.cos(a)*R.pow,vy=-Math.sin(a)*R.pow;
+  for(let t=.05;t<2.4;t+=.07){const px=o.x+vx*t,py=o.y+vy*t+GR*t*t/2;if(py>G)break;dot(drag?'#fff':'#fff7',px,py,3)}}
+ /* ขอบหน้าหลุมบังลูกที่กำลังตก */
+ if(R.b&&R.b.y>G&&Math.abs(R.b.x-HX)<HR){box('#2a1748',HX-HR,G+34,HR*2,36);box('#d36bff',HX-HR,G+34,HR*2,3)}
+ $('#info').textContent=`ลงหลุม ${R.hit}/3 | มุม ${R.ang|0}° แรง ${R.pow|0} | ลากขึ้นลง=มุม ซ้ายขวา=แรง ปล่อยเพื่อโยน`}
+
+/* ---------- ลูปหลักและหิมะ ---------- */
+const sn=$('#snow'),sx=sn.getContext('2d'),fl=Array.from({length:35},()=>[Math.random(),Math.random(),Math.random()*2+1]);let last=0;
+function loop(t){
+ const dt=Math.min((t-last)/1000||0,.05);last=t;
+ if(mode){T+=dt;for(let i=0;i<4;i++)mode=='run'?runStep(dt/4):throwStep(dt/4);mode=='run'?runDraw():throwDraw()}
+ else{if(sn.width!=innerWidth||sn.height!=innerHeight){sn.width=innerWidth;sn.height=innerHeight}sx.clearRect(0,0,sn.width,sn.height);sx.fillStyle='#e6c8ff66';
+  for(const f of fl){f[1]=(f[1]+dt*f[2]*.025)%1;sx.beginPath();sx.arc(f[0]*sn.width,f[1]*sn.height,f[2],0,7);sx.fill()}}
+ requestAnimationFrame(loop)}
+render();requestAnimationFrame(loop);
+</script></body></html>
